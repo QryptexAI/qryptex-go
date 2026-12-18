@@ -7,7 +7,7 @@ It authenticates with an **API key**. An organization admin makes one under
 key, so a key can never reach another one.
 
 Looking for the `qryptex` command-line tool? It ships with your PKI: download it from your
-portal. To manage certificates from Terraform, use the `qryptex/qryptex` provider from the
+portal. To manage certificates from Terraform, use the `qryptexai/qryptex` provider from the
 Terraform Registry.
 
 ```bash
