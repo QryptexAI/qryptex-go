@@ -1,0 +1,5541 @@
+---
+openapi: 3.1.0
+info:
+  title: Qryptex PKI API
+  version: 1.1.0
+  description: |
+    Certificates, profiles, CAs, enrolment, automation and policy for one
+    organization of Qryptex PKI: classical, post-quantum and hybrid.
+
+    Authenticate with a bearer token: an API key (qpk_..., Administration ->
+    API keys) or a signed-in user's access token. The organization comes from
+    the token; nothing in a request can name another one. x-rbac lists the
+    permission an operation needs; x-api-key says whether an API key may call it.
+servers:
+- url: https://{host}
+  variables:
+    host:
+      default: qryptex.ai
+      description: Your portal's address (on-premises, your own host name)
+security:
+- BearerAuth: []
+tags:
+- name: Certificate Profiles
+- name: CSR
+- name: Certificates
+- name: Renewals
+- name: Revocations
+- name: Bulk Operations
+- name: Certificate Transparency
+- name: OCSP
+- name: CRL
+- name: EST
+- name: SCEP
+- name: Certificate Authorities
+- name: ACME
+- name: Sub-CAs
+- name: Offline Roots
+- name: Reissue Requests
+- name: Organization
+- name: Reports
+- name: Settings
+- name: Support
+- name: Approvals
+- name: Automation
+- name: CBOM
+- name: Policy
+- name: CAs
+- name: Webhooks
+- name: Enrollment
+- name: API Keys
+- name: Agents
+- name: Deployments
+- name: API
+paths:
+  "/api/v1/certificate-profiles":
+    get:
+      tags:
+      - Certificate Profiles
+      summary: List Certificate Profiles
+      operationId: listCertificateProfiles
+      x-rbac:
+        permissions:
+        - CERTIFICATE_PROFILE_READ
+      responses:
+        '200':
+          description: Profiles
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/CertificateProfileList"
+      x-api-key: true
+    post:
+      tags:
+      - Certificate Profiles
+      summary: Create Certificate Profile
+      operationId: createCertificateProfile
+      x-rbac:
+        permissions:
+        - CERTIFICATE_PROFILE_CREATE
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/CreateCertificateProfileRequest"
+      responses:
+        '201':
+          description: Profile Created
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/CertificateProfile"
+      x-api-key: true
+  "/api/v1/certificate-profiles/{profileId}":
+    get:
+      tags:
+      - Certificate Profiles
+      summary: Get Certificate Profile
+      operationId: getCertificateProfile
+      parameters:
+      - "$ref": "#/components/parameters/ProfileId"
+      responses:
+        '200':
+          description: Profile
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/CertificateProfile"
+      x-rbac:
+        permissions:
+        - CERTIFICATE_PROFILE_READ
+      x-api-key: true
+    put:
+      tags:
+      - Certificate Profiles
+      summary: Update Certificate Profile
+      operationId: updateCertificateProfile
+      parameters:
+      - "$ref": "#/components/parameters/ProfileId"
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/CertificateProfile"
+      x-rbac:
+        permissions:
+        - CERTIFICATE_PROFILE_CREATE
+      x-api-key: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/UpdateCertificateProfileRequest"
+    delete:
+      tags:
+      - Certificate Profiles
+      summary: Delete Certificate Profile
+      operationId: deleteCertificateProfile
+      parameters:
+      - "$ref": "#/components/parameters/ProfileId"
+      responses:
+        '204':
+          description: Deleted
+      x-rbac:
+        permissions:
+        - CERTIFICATE_PROFILE_CREATE
+      x-api-key: true
+  "/api/v1/csrs/validate":
+    post:
+      tags:
+      - CSR
+      summary: Validate CSR
+      operationId: validateCsr
+      x-rbac:
+        permissions:
+        - CSR_VALIDATE
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/ValidateCsrRequest"
+            example:
+              csr: |
+                -----BEGIN CERTIFICATE REQUEST-----
+                ...
+                -----END CERTIFICATE REQUEST-----
+      responses:
+        '200':
+          description: CSR Validation Result
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/CsrValidationResponse"
+      x-api-key: true
+  "/api/v1/certificates":
+    get:
+      tags:
+      - Certificates
+      summary: Search Certificates
+      operationId: searchCertificates
+      x-rbac:
+        permissions:
+        - CERTIFICATE_READ
+      parameters:
+      - "$ref": "#/components/parameters/Page"
+      - "$ref": "#/components/parameters/PageSize"
+      responses:
+        '200':
+          description: Certificates
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/CertificateList"
+      x-api-key: true
+    post:
+      tags:
+      - Certificates
+      summary: Issue Certificate
+      operationId: issueCertificate
+      x-rbac:
+        permissions:
+        - CERTIFICATE_ISSUE
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/IssueCertificateRequest"
+      responses:
+        '201':
+          description: Certificate Issued
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Certificate"
+      x-api-key: true
+  "/api/v1/certificates/pqc":
+    post:
+      tags:
+      - Certificates
+      summary: Issue PQC Certificate
+      operationId: issuePqcCertificate
+      x-rbac:
+        permissions:
+        - CERTIFICATE_ISSUE
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/IssuePqcCertificateRequest"
+      responses:
+        '201':
+          description: PQC Certificate Issued
+      x-api-key: true
+  "/api/v1/certificates/hybrid":
+    post:
+      tags:
+      - Certificates
+      summary: Issue Hybrid Certificate
+      operationId: issueHybridCertificate
+      x-rbac:
+        permissions:
+        - CERTIFICATE_ISSUE
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/IssueHybridCertificateRequest"
+      responses:
+        '201':
+          description: Hybrid Certificate Issued
+      x-api-key: true
+  "/api/v1/certificates/{certificateId}":
+    get:
+      tags:
+      - Certificates
+      summary: Get Certificate
+      operationId: getCertificate
+      parameters:
+      - "$ref": "#/components/parameters/CertificateId"
+      responses:
+        '200':
+          description: Certificate Details
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Certificate"
+      x-rbac:
+        permissions:
+        - CERTIFICATE_READ
+      x-api-key: true
+  "/api/v1/certificates/{certificateId}/download":
+    get:
+      tags:
+      - Certificates
+      summary: Download Certificate
+      operationId: downloadCertificate
+      parameters:
+      - "$ref": "#/components/parameters/CertificateId"
+      responses:
+        '200':
+          description: Certificate File
+      x-rbac:
+        permissions:
+        - CERTIFICATE_READ
+      x-api-key: true
+  "/api/v1/certificates/{certificateId}/chain":
+    get:
+      tags:
+      - Certificates
+      summary: Get Certificate Chain
+      operationId: getCertificateChain
+      parameters:
+      - "$ref": "#/components/parameters/CertificateId"
+      responses:
+        '200':
+          description: Certificate Chain
+      x-rbac:
+        permissions:
+        - CERTIFICATE_READ
+      x-api-key: true
+  "/api/v1/certificates/{certificateId}/renew":
+    post:
+      tags:
+      - Renewals
+      summary: Renew Certificate
+      operationId: renewCertificate
+      x-rbac:
+        permissions:
+        - CERTIFICATE_RENEW
+      parameters:
+      - "$ref": "#/components/parameters/CertificateId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/RenewCertificateRequest"
+      responses:
+        '201':
+          description: Certificate Renewed
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Certificate"
+      x-api-key: true
+  "/api/v1/certificates/{certificateId}/revoke":
+    post:
+      tags:
+      - Revocations
+      summary: Revoke Certificate
+      operationId: revokeCertificate
+      x-rbac:
+        permissions:
+        - CERTIFICATE_REVOKE
+      parameters:
+      - "$ref": "#/components/parameters/CertificateId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/RevokeCertificateRequest"
+      responses:
+        '200':
+          description: Certificate Revoked
+      x-api-key: true
+  "/api/v1/certificates/{certificateId}/unrevoke":
+    post:
+      tags:
+      - Revocations
+      summary: Remove Revocation Hold
+      operationId: unrevokeCertificate
+      x-rbac:
+        permissions:
+        - CERTIFICATE_UNREVOKE
+      parameters:
+      - "$ref": "#/components/parameters/CertificateId"
+      responses:
+        '200':
+          description: Revocation Hold Removed
+      x-api-key: true
+  "/api/v1/certificates/bulk/issue":
+    post:
+      tags:
+      - Bulk Operations
+      summary: Bulk Certificate Issuance
+      operationId: bulkIssueCertificates
+      x-rbac:
+        permissions:
+        - CERTIFICATE_BULK_ISSUE
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/BulkIssueRequest"
+      responses:
+        '202':
+          description: Bulk Job Submitted
+      x-api-key: true
+  "/api/v1/certificates/bulk/revoke":
+    post:
+      tags:
+      - Bulk Operations
+      summary: Bulk Certificate Revocation
+      operationId: bulkRevokeCertificates
+      x-rbac:
+        permissions:
+        - CERTIFICATE_BULK_REVOKE
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/BulkRevokeRequest"
+      responses:
+        '202':
+          description: Bulk Revocation Started
+      x-api-key: true
+  "/api/v1/certificates/bulk/jobs/{jobId}":
+    get:
+      tags:
+      - Bulk Operations
+      summary: Get Bulk Job Status
+      operationId: getBulkJobStatus
+      x-rbac:
+        permissions:
+        - CERTIFICATE_READ
+      parameters:
+      - "$ref": "#/components/parameters/JobId"
+      responses:
+        '200':
+          description: Job Status
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/BulkJob"
+      x-api-key: true
+  "/api/v1/certificates/{certificateId}/submit-approval":
+    post:
+      tags:
+      - Certificates
+      summary: Submit Certificate For Approval
+      operationId: submitCertificateApproval
+      x-rbac:
+        permissions:
+        - CERTIFICATE_APPROVAL_SUBMIT
+      parameters:
+      - "$ref": "#/components/parameters/CertificateId"
+      responses:
+        '201':
+          description: Submitted For Approval
+      x-api-key: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/SubmitApprovalRequest"
+  "/api/v1/certificate-approvals":
+    get:
+      tags:
+      - Certificates
+      summary: List Pending Approvals
+      operationId: listCertificateApprovals
+      x-rbac:
+        permissions:
+        - CERTIFICATE_APPROVAL_READ
+      responses:
+        '200':
+          description: Pending Approvals
+      x-api-key: true
+  "/api/v1/certificate-approvals/{approvalId}/approve":
+    post:
+      tags:
+      - Certificates
+      summary: Approve Certificate Request
+      operationId: approveCertificateRequest
+      x-rbac:
+        permissions:
+        - CERTIFICATE_APPROVE
+      parameters:
+      - "$ref": "#/components/parameters/ApprovalId"
+      responses:
+        '200':
+          description: Approved
+      x-api-key: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/ApproveRequest"
+  "/api/v1/certificate-approvals/{approvalId}/reject":
+    post:
+      tags:
+      - Certificates
+      summary: Reject Certificate Request
+      operationId: rejectCertificateRequest
+      x-rbac:
+        permissions:
+        - CERTIFICATE_APPROVE
+      parameters:
+      - "$ref": "#/components/parameters/ApprovalId"
+      responses:
+        '200':
+          description: Rejected
+      x-api-key: true
+  "/api/v1/certificates/search":
+    post:
+      tags:
+      - Certificates
+      summary: Advanced Certificate Search
+      operationId: advancedCertificateSearch
+      x-rbac:
+        permissions:
+        - CERTIFICATE_READ
+      parameters:
+      - "$ref": "#/components/parameters/Page"
+      - "$ref": "#/components/parameters/PageSize"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/CertificateSearchRequest"
+      responses:
+        '200':
+          description: One page of matches, newest first. total counts every match.
+      x-api-key: true
+  "/api/v1/certificates/{certificateId}/export":
+    get:
+      tags:
+      - Certificates
+      summary: Export Certificate Package
+      operationId: exportCertificate
+      x-rbac:
+        permissions:
+        - CERTIFICATE_EXPORT
+      parameters:
+      - "$ref": "#/components/parameters/CertificateId"
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - PEM
+          - DER
+          - PKCS12
+          - JKS
+      responses:
+        '200':
+          description: Certificate Package
+      x-api-key: true
+  "/api/v1/certificate-automation/policies":
+    get:
+      tags:
+      - Certificates
+      summary: List Renewal Policies
+      operationId: listRenewalPolicies
+      responses:
+        '200':
+          description: Policies
+      x-rbac:
+        permissions:
+        - CERTIFICATE_PROFILE_READ
+      x-api-key: true
+    post:
+      tags:
+      - Certificates
+      summary: Create Renewal Policy
+      operationId: createRenewalPolicy
+      x-rbac:
+        permissions:
+        - CERTIFICATE_AUTOMATION_MANAGE
+        orOrgAdmin: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/CreateRenewalPolicyRequest"
+      responses:
+        '201':
+          description: Policy Created
+      x-api-key: true
+  "/api/v1/ct/logs":
+    get:
+      tags:
+      - Certificate Transparency
+      summary: List Configured CT Logs
+      operationId: listCtLogs
+      x-rbac:
+        permissions:
+        - CT_READ
+      responses:
+        '200':
+          description: CT Logs
+      x-api-key: true
+  "/api/v1/ct/certificates/{certificateId}/scts":
+    get:
+      tags:
+      - Certificate Transparency
+      summary: Get Signed Certificate Timestamps
+      operationId: getCertificateScts
+      parameters:
+      - "$ref": "#/components/parameters/CertificateId"
+      responses:
+        '200':
+          description: SCTs
+      x-rbac:
+        permissions:
+        - CT_READ
+      x-api-key: true
+  "/api/v1/ct/certificates/{certificateId}/inclusion-proof":
+    get:
+      tags:
+      - Certificate Transparency
+      summary: Verify Inclusion Proof
+      operationId: getInclusionProof
+      parameters:
+      - "$ref": "#/components/parameters/CertificateId"
+      responses:
+        '200':
+          description: Inclusion Proof
+      x-rbac:
+        permissions:
+        - CT_READ
+      x-api-key: true
+  "/api/v1/ocsp/check":
+    post:
+      tags:
+      - OCSP
+      summary: Check Certificate Status
+      description: Public. A DER OCSPRequest (RFC 6960), or JSON naming one serial. Answered by the CA that issued the certificate; a serial it did not issue is unknown.
+      operationId: checkOcspStatus
+      parameters:
+      - name: tenantId
+        in: query
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/ocsp-request:
+            schema:
+              type: string
+              format: binary
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/OcspRequest"
+      responses:
+        '200':
+          description: A DER OCSPResponse
+          content:
+            application/ocsp-response:
+              schema:
+                type: string
+                format: binary
+      x-api-key: false
+    get:
+      tags:
+      - OCSP
+      summary: Check Certificate Status (GET form)
+      description: Public. RFC 6960 appendix A, as clients build it from the URL in the certificate, so the base64 request follows the tenant inside tenantId.
+      operationId: checkOcspStatusGet
+      parameters:
+      - name: tenantId
+        in: query
+        required: true
+        description: "<tenantId>/<base64 DER OCSPRequest>"
+        schema:
+          type: string
+      responses:
+        '200':
+          description: A DER OCSPResponse
+          content:
+            application/ocsp-response:
+              schema:
+                type: string
+                format: binary
+      x-api-key: false
+  "/api/v1/ocsp/statistics":
+    get:
+      tags:
+      - OCSP
+      summary: OCSP Statistics
+      operationId: getOcspStatistics
+      responses:
+        '200':
+          description: Statistics
+      x-rbac:
+        permissions:
+        - CERTIFICATE_READ
+      x-api-key: false
+  "/api/v1/crls":
+    get:
+      tags:
+      - CRL
+      summary: List CRLs
+      operationId: listCrls
+      responses:
+        '200':
+          description: CRLs
+      x-api-key: false
+  "/api/v1/crls/current":
+    get:
+      tags:
+      - CRL
+      summary: Current CRL
+      description: Public. With issuerId, that CA's own CRL, listing what it issued, which is the only kind a validator accepts. Without it, every revocation in the tenant, signed by its issuing CA.
+      operationId: getCurrentCrl
+      parameters:
+      - name: tenantId
+        in: query
+        required: true
+        schema:
+          type: string
+      - name: issuerId
+        in: query
+        schema:
+          type: string
+      responses:
+        '200':
+          description: A DER CRL
+          content:
+            application/pkix-crl:
+              schema:
+                type: string
+                format: binary
+        '404':
+          description: No such tenant or CA
+        '409':
+          description: This CA's certificate does not allow it to sign CRLs
+      x-api-key: false
+  "/api/v1/ca-issuers":
+    get:
+      tags:
+      - CRL
+      summary: A CA's certificate
+      description: Public. For a validator building a chain from the CA-issuers URL in a certificate. Without issuerId, the tenant's issuing CA.
+      operationId: getCaIssuers
+      parameters:
+      - name: tenantId
+        in: query
+        required: true
+        schema:
+          type: string
+      - name: issuerId
+        in: query
+        schema:
+          type: string
+      responses:
+        '200':
+          description: A DER certificate
+          content:
+            application/pkix-cert:
+              schema:
+                type: string
+                format: binary
+        '404':
+          description: No such tenant or CA
+      x-api-key: false
+  "/api/v1/crls/generate":
+    post:
+      tags:
+      - CRL
+      summary: Generate CRL
+      operationId: generateCrl
+      x-rbac:
+        permissions:
+        - CERTIFICATE_REVOKE
+      responses:
+        '202':
+          description: Generation Started
+      x-api-key: false
+  "/.well-known/est/cacerts":
+    get:
+      tags:
+      - EST
+      summary: Download CA Certificates
+      operationId: getEstCaCerts
+      security: []
+      responses:
+        '200':
+          description: CA Certificates
+      x-api-key: false
+  "/.well-known/est/simpleenroll":
+    post:
+      tags:
+      - EST
+      summary: EST Enrollment
+      operationId: estSimpleEnroll
+      security: []
+      requestBody:
+        required: true
+      responses:
+        '200':
+          description: Certificate Issued
+      x-rbac:
+        permissions:
+        - CERTIFICATE_ISSUE
+      x-api-key: false
+  "/.well-known/est/simplereenroll":
+    post:
+      tags:
+      - EST
+      summary: EST Re-Enrollment
+      operationId: estSimpleReenroll
+      security: []
+      responses:
+        '200':
+          description: Certificate Renewed
+      x-rbac:
+        permissions:
+        - CERTIFICATE_RENEW
+      x-api-key: false
+  "/.well-known/est/csrattrs":
+    get:
+      tags:
+      - EST
+      summary: CSR Attributes
+      operationId: estCsrAttributes
+      security: []
+      responses:
+        '200':
+          description: Attributes
+      x-api-key: false
+  "/scep":
+    get:
+      tags:
+      - SCEP
+      summary: SCEP GET Operations
+      operationId: scepGetOperation
+      security: []
+      parameters:
+      - in: query
+        name: operation
+        schema:
+          type: string
+      responses:
+        '200':
+          description: SCEP Response
+      x-api-key: false
+    post:
+      tags:
+      - SCEP
+      summary: SCEP PKI Operation
+      operationId: scepPkiOperation
+      security: []
+      responses:
+        '200':
+          description: PKI Response
+        '400':
+          description: An unreadable request, or INVALID_CSR for a CSR whose signature does not verify
+      x-rbac:
+        permissions:
+        - CERTIFICATE_ISSUE
+      x-api-key: false
+  "/api/v1/certificate-events":
+    get:
+      tags:
+      - Certificates
+      summary: Search Certificate Events
+      operationId: searchCertificateEvents
+      x-rbac:
+        permissions:
+        - CERTIFICATE_AUDIT_READ
+      responses:
+        '200':
+          description: Events
+      x-api-key: true
+  "/api/v1/certificate-webhooks":
+    get:
+      tags:
+      - Certificates
+      summary: List Certificate Webhooks
+      operationId: listCertificateWebhooks
+      responses:
+        '200':
+          description: Webhooks
+      x-rbac:
+        permissions:
+        - CERTIFICATE_WEBHOOK_MANAGE
+        orOrgAdmin: true
+      x-api-key: true
+    post:
+      tags:
+      - Certificates
+      summary: Create Certificate Webhook
+      operationId: createCertificateWebhook
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/CreateCertificateWebhookRequest"
+      responses:
+        '201':
+          description: Created
+      x-rbac:
+        permissions:
+        - CERTIFICATE_WEBHOOK_MANAGE
+        orOrgAdmin: true
+      x-api-key: true
+  "/api/v1/certificate-authorities":
+    get:
+      tags:
+      - Certificate Authorities
+      summary: List Certificate Authorities
+      operationId: listCertificateAuthorities
+      x-rbac:
+        permissions:
+        - CA_READ
+      responses:
+        '200':
+          description: CAs
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/CertificateAuthorityList"
+      x-api-key: true
+  "/api/v1/certificate-authorities/{caId}":
+    get:
+      tags:
+      - Certificate Authorities
+      summary: Get Certificate Authority
+      operationId: getCertificateAuthority
+      x-rbac:
+        permissions:
+        - CA_READ
+      parameters:
+      - name: caId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: CA
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/CertificateAuthority"
+      x-api-key: true
+  "/api/v1/certificate-authorities/{caId}/chain":
+    get:
+      tags:
+      - Certificate Authorities
+      summary: Get CA certificate chain (PEM)
+      operationId: getCertificateAuthorityChain
+      x-rbac:
+        permissions:
+        - CA_READ
+      parameters:
+      - name: caId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: PEM chain
+      x-api-key: true
+  "/api/v1/certificates/validate":
+    post:
+      tags:
+      - Certificates
+      summary: Validate a certificate (chain, expiry, revocation)
+      operationId: validateCertificate
+      x-rbac:
+        permissions:
+        - CERTIFICATE_READ
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/CertificateValidationRequest"
+      responses:
+        '200':
+          description: Validation result
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/CertificateValidationResponse"
+      x-api-key: true
+  "/api/v1/acme/directories":
+    get:
+      tags:
+      - ACME
+      summary: List ACME directories
+      operationId: listACMEDirectories
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  directories:
+                    type: array
+                    items:
+                      "$ref": "#/components/schemas/AcmeDirectory"
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: true
+    post:
+      tags:
+      - ACME
+      summary: Create an ACME directory
+      operationId: saveACMEDirectory
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                profileId:
+                  type: string
+                allowedDomains:
+                  type: array
+                  items:
+                    type: string
+                enabled:
+                  type: boolean
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/AcmeDirectory"
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: true
+  "/api/v1/acme/directories/{id}":
+    put:
+      tags:
+      - ACME
+      summary: Update an ACME directory
+      operationId: saveACMEDirectory
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                profileId:
+                  type: string
+                allowedDomains:
+                  type: array
+                  items:
+                    type: string
+                enabled:
+                  type: boolean
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/AcmeDirectory"
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: true
+    delete:
+      tags:
+      - ACME
+      summary: Delete an ACME directory
+      operationId: deleteACMEDirectory
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: Done
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: true
+  "/api/v1/acme/directories/{id}/keys":
+    get:
+      tags:
+      - ACME
+      summary: List External Account Binding keys
+      operationId: listACMEKeys
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  keys:
+                    type: array
+                    items:
+                      "$ref": "#/components/schemas/AcmeKey"
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: true
+    post:
+      tags:
+      - ACME
+      summary: Create an External Account Binding key
+      operationId: createACMEKey
+      description: The HMAC key is returned once.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                note:
+                  type: string
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  kid:
+                    type: string
+                  hmacKey:
+                    type: string
+                  directoryUrl:
+                    type: string
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: true
+  "/api/v1/acme/keys/{kid}/revoke":
+    post:
+      tags:
+      - ACME
+      summary: Revoke an EAB key (deactivates its account)
+      operationId: revokeACMEKey
+      parameters:
+      - name: kid
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: true
+  "/api/v1/acme/directories/{id}/accounts":
+    get:
+      tags:
+      - ACME
+      summary: List ACME accounts of a directory
+      operationId: listACMEAccounts
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: true
+  "/api/v1/csr/generate":
+    post:
+      tags:
+      - CSR
+      summary: Generate a key and CSR on the server
+      operationId: generateServerCSR
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                algorithm:
+                  type: string
+                commonName:
+                  type: string
+                sans:
+                  type: array
+                  items:
+                    type: string
+                keyUsages:
+                  type: array
+                  items:
+                    type: string
+                extKeyUsages:
+                  type: array
+                  items:
+                    type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        permissions:
+        - CSR_VALIDATE
+      x-api-key: true
+  "/api/v1/sub-ca":
+    get:
+      tags:
+      - Sub-CAs
+      summary: List sub-CAs
+      operationId: listSubCAs
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      "$ref": "#/components/schemas/SubCa"
+      x-rbac:
+        permissions:
+        - CA_READ
+      x-api-key: true
+  "/api/v1/offline-roots":
+    get:
+      tags:
+      - Offline Roots
+      summary: List offline roots
+      operationId: listOfflineRoots
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        permissions:
+        - CA_READ
+      x-api-key: false
+    post:
+      tags:
+      - Offline Roots
+      summary: Import an offline root certificate
+      operationId: importOfflineRoot
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                certificate:
+                  type: string
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: false
+  "/api/v1/offline-roots/{id}/crl":
+    put:
+      tags:
+      - Offline Roots
+      summary: Upload an offline root's CRL
+      operationId: uploadOfflineRootCRL
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                crl:
+                  type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: false
+  "/api/v1/reissue-requests":
+    get:
+      tags:
+      - Reissue Requests
+      summary: List re-issue requests from CAMP
+      operationId: listReissues
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-api-key: false
+  "/api/v1/reissue-requests/{id}/cancel":
+    post:
+      tags:
+      - Reissue Requests
+      summary: Cancel a re-issue request
+      operationId: cancelReissue
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-api-key: false
+  "/api/v1/offline-roots/kit":
+    get:
+      tags:
+      - Offline Roots
+      summary: List the offline root kit downloads
+      operationId: listOfflineKit
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: false
+  "/api/v1/offline-roots/kit/{name}":
+    get:
+      tags:
+      - Offline Roots
+      summary: Download a file of the offline root kit
+      operationId: downloadOfflineKit
+      parameters:
+      - name: name
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: false
+  "/api/v1/sub-ca/csr":
+    post:
+      tags:
+      - Sub-CAs
+      summary: Create a sub-CA key and CSR for an external CA to sign
+      operationId: generateSubCACSR
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                commonName:
+                  type: string
+                keyType:
+                  type: string
+                description:
+                  type: string
+                requestedValidityDays:
+                  type: integer
+                group:
+                  type: string
+                signer:
+                  type: string
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SubCa"
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: true
+  "/api/v1/sub-ca/self-signed":
+    post:
+      tags:
+      - Sub-CAs
+      summary: Create a self-signed CA
+      operationId: generateSelfSignedSubCA
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                commonName:
+                  type: string
+                keyType:
+                  type: string
+                validityDays:
+                  type: integer
+                description:
+                  type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SubCa"
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: true
+  "/api/v1/sub-ca/certificate":
+    put:
+      tags:
+      - Sub-CAs
+      summary: Install the signed certificate for a sub-CA
+      operationId: uploadSubCACert
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                subCaId:
+                  type: string
+                certificate:
+                  type: string
+                bundle:
+                  type: string
+                filename:
+                  type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SubCa"
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: true
+  "/api/v1/sub-ca/sign":
+    post:
+      tags:
+      - Sub-CAs
+      summary: Sign a pending sub-CA's CSR with this organization's CA
+      operationId: signSubCACSR
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                subCaId:
+                  type: string
+                validityDays:
+                  type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SubCa"
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: true
+  "/api/v1/sub-ca/sign-upload":
+    post:
+      tags:
+      - Sub-CAs
+      summary: Sign an uploaded sub-CA CSR (the key stays with its owner)
+      operationId: signUploadedSubCA
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                csr:
+                  type: string
+                group:
+                  type: string
+                owner:
+                  type: string
+                validityDays:
+                  type: integer
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: true
+  "/api/v1/sub-ca/for-department":
+    post:
+      tags:
+      - Sub-CAs
+      summary: Create a CA for a department
+      operationId: generateDepartmentSubCA
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                group:
+                  type: string
+                owner:
+                  type: string
+                commonName:
+                  type: string
+                keyType:
+                  type: string
+                validityDays:
+                  type: integer
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SubCa"
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: true
+  "/api/v1/org/users":
+    get:
+      tags:
+      - Organization
+      summary: List users
+      operationId: listOrgUsers
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        roles:
+        - Org Admin
+        - Admin
+        note: a department admin acts only within their own department; some actions are Org Admin only
+      x-api-key: false
+    post:
+      tags:
+      - Organization
+      summary: Add a user
+      operationId: addOrgUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                firstName:
+                  type: string
+                lastName:
+                  type: string
+                role:
+                  type: string
+                groupId:
+                  type: string
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        roles:
+        - Org Admin
+        - Admin
+        note: a department admin acts only within their own department; some actions are Org Admin only
+      x-api-key: false
+  "/api/v1/org/users/{userId}/role":
+    put:
+      tags:
+      - Organization
+      summary: Change a user's role
+      operationId: setOrgUserRole
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                role:
+                  type: string
+      responses:
+        '204':
+          description: Done
+      x-rbac:
+        roles:
+        - Org Admin
+        - Admin
+        note: a department admin acts only within their own department; some actions are Org Admin only
+      x-api-key: false
+  "/api/v1/org/users/{userId}/enabled":
+    put:
+      tags:
+      - Organization
+      summary: Enable or disable a user
+      operationId: setOrgUserEnabled
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                enabled:
+                  type: boolean
+      responses:
+        '204':
+          description: Done
+      x-rbac:
+        roles:
+        - Org Admin
+        - Admin
+        note: a department admin acts only within their own department; some actions are Org Admin only
+      x-api-key: false
+  "/api/v1/org/users/{userId}/reset-password":
+    post:
+      tags:
+      - Organization
+      summary: Reset a user's password
+      operationId: resetOrgUserPassword
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        roles:
+        - Org Admin
+        - Admin
+        note: a department admin acts only within their own department; some actions are Org Admin only
+      x-api-key: false
+  "/api/v1/org/users/{userId}/reset-mfa":
+    post:
+      tags:
+      - Organization
+      summary: Remove a user's authenticator
+      operationId: resetOrgUserMFA
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        roles:
+        - Org Admin
+        - Admin
+        note: a department admin acts only within their own department; some actions are Org Admin only
+      x-api-key: false
+  "/api/v1/org/users/{userId}":
+    delete:
+      tags:
+      - Organization
+      summary: Delete a user
+      operationId: deleteOrgUser
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: Done
+      x-rbac:
+        roles:
+        - Org Admin
+        - Admin
+        note: a department admin acts only within their own department; some actions are Org Admin only
+      x-api-key: false
+  "/api/v1/org/groups":
+    get:
+      tags:
+      - Organization
+      summary: List groups (departments)
+      operationId: listOrgGroups
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        roles:
+        - Org Admin
+        - Admin
+        note: a department admin acts only within their own department; some actions are Org Admin only
+      x-api-key: false
+    post:
+      tags:
+      - Organization
+      summary: Create a group
+      operationId: createOrgGroup
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                groupAdmin:
+                  type: string
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        roles:
+        - Org Admin
+        - Admin
+        note: a department admin acts only within their own department; some actions are Org Admin only
+      x-api-key: false
+  "/api/v1/org/groups/{groupId}":
+    delete:
+      tags:
+      - Organization
+      summary: Delete a group
+      operationId: deleteOrgGroup
+      parameters:
+      - name: groupId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: Done
+      x-rbac:
+        roles:
+        - Org Admin
+        - Admin
+        note: a department admin acts only within their own department; some actions are Org Admin only
+      x-api-key: false
+  "/api/v1/org/groups/{groupId}/admin":
+    put:
+      tags:
+      - Organization
+      summary: Set a group's admin
+      operationId: setOrgGroupAdmin
+      parameters:
+      - name: groupId
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                userId:
+                  type: string
+      responses:
+        '204':
+          description: Done
+      x-rbac:
+        roles:
+        - Org Admin
+        - Admin
+        note: a department admin acts only within their own department; some actions are Org Admin only
+      x-api-key: false
+  "/api/v1/org/groups/{groupId}/members":
+    get:
+      tags:
+      - Organization
+      summary: List a group's members
+      operationId: listOrgGroupMembers
+      parameters:
+      - name: groupId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        roles:
+        - Org Admin
+        - Admin
+        note: a department admin acts only within their own department; some actions are Org Admin only
+      x-api-key: false
+  "/api/v1/org/groups/{groupId}/members/{userId}":
+    put:
+      tags:
+      - Organization
+      summary: Add a member to a group
+      operationId: addOrgGroupMember
+      parameters:
+      - name: groupId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: Done
+      x-rbac:
+        roles:
+        - Org Admin
+        - Admin
+        note: a department admin acts only within their own department; some actions are Org Admin only
+      x-api-key: false
+    delete:
+      tags:
+      - Organization
+      summary: Remove a member from a group
+      operationId: removeOrgGroupMember
+      parameters:
+      - name: groupId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: Done
+      x-rbac:
+        roles:
+        - Org Admin
+        - Admin
+        note: a department admin acts only within their own department; some actions are Org Admin only
+      x-api-key: false
+  "/api/v1/org/security":
+    get:
+      tags:
+      - Organization
+      summary: Get the password policy and MFA setting
+      operationId: getOrgSecurity
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        roles:
+        - Org Admin
+        - Admin
+        note: a department admin acts only within their own department; some actions are Org Admin only
+      x-api-key: false
+  "/api/v1/org/security/password-policy":
+    put:
+      tags:
+      - Organization
+      summary: Set the password policy
+      operationId: setOrgPasswordPolicy
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                policy:
+                  type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        roles:
+        - Org Admin
+      x-api-key: false
+  "/api/v1/org/security/mfa":
+    put:
+      tags:
+      - Organization
+      summary: Require an authenticator for everyone, or not
+      operationId: setOrgMfaRequired
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                required:
+                  type: boolean
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        roles:
+        - Org Admin
+      x-api-key: false
+  "/api/v1/org/directory/ldap":
+    get:
+      tags:
+      - Organization
+      summary: Get the LDAP / Active Directory connection
+      operationId: getOrgLdap
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        roles:
+        - Org Admin
+      x-api-key: false
+    post:
+      tags:
+      - Organization
+      summary: Save the LDAP / Active Directory connection
+      operationId: saveOrgLdap
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        roles:
+        - Org Admin
+      x-api-key: false
+  "/api/v1/org/directory/ldap/test":
+    post:
+      tags:
+      - Organization
+      summary: Test the LDAP connection or bind
+      operationId: testOrgLdap
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                action:
+                  type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        roles:
+        - Org Admin
+      x-api-key: false
+  "/api/v1/org/directory/ldap/sync":
+    post:
+      tags:
+      - Organization
+      summary: Synchronize users or groups from LDAP
+      operationId: syncOrgLdap
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id:
+                  type: string
+                mapperId:
+                  type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        roles:
+        - Org Admin
+      x-api-key: false
+  "/api/v1/org/directory/ldap/{id}":
+    delete:
+      tags:
+      - Organization
+      summary: Remove the LDAP connection
+      operationId: deleteOrgLdap
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: Done
+      x-rbac:
+        roles:
+        - Org Admin
+      x-api-key: false
+  "/api/v1/org/directory/idps":
+    get:
+      tags:
+      - Organization
+      summary: List identity providers
+      operationId: listOrgIdps
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        roles:
+        - Org Admin
+      x-api-key: false
+    post:
+      tags:
+      - Organization
+      summary: Add an identity provider (OAuth / OIDC)
+      operationId: createOrgIdp
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '204':
+          description: Done
+      x-rbac:
+        roles:
+        - Org Admin
+      x-api-key: false
+  "/api/v1/org/directory/idps/{alias}":
+    delete:
+      tags:
+      - Organization
+      summary: Remove an identity provider
+      operationId: deleteOrgIdp
+      parameters:
+      - name: alias
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: Done
+      x-rbac:
+        roles:
+        - Org Admin
+      x-api-key: false
+  "/api/v1/org/realm":
+    get:
+      tags:
+      - Organization
+      summary: Get the organization's sign-in settings
+      operationId: getRealmInfo
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        roles:
+        - Org Admin
+        - Admin
+        note: a department admin acts only within their own department; some actions are Org Admin only
+      x-api-key: false
+  "/api/v1/org/realm/setup-complete":
+    post:
+      tags:
+      - Organization
+      summary: Mark first-time setup complete
+      operationId: completeRealmSetup
+      responses:
+        '204':
+          description: Done
+      x-rbac:
+        roles:
+        - Org Admin
+        - Admin
+        note: a department admin acts only within their own department; some actions are Org Admin only
+      x-api-key: false
+  "/api/v1/metrics/summary":
+    get:
+      tags:
+      - Reports
+      summary: Certificate counts for the dashboard
+      operationId: metrics
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        permissions:
+        - CERTIFICATE_READ
+      x-api-key: true
+  "/api/v1/revocations":
+    get:
+      tags:
+      - Revocations
+      summary: List revoked certificates
+      operationId: listRevocations
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        permissions:
+        - CERTIFICATE_READ
+      x-api-key: true
+  "/api/v1/certificates/{certificateId}/email":
+    post:
+      tags:
+      - Certificates
+      summary: Email a certificate
+      operationId: emailCertificate
+      parameters:
+      - name: certificateId
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                to:
+                  type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        permissions:
+        - CERTIFICATE_READ
+      x-api-key: true
+  "/api/v1/certificates-keyed":
+    get:
+      tags:
+      - Certificates
+      summary: List certificates whose key the server holds
+      operationId: keyedCertificates
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        permissions:
+        - CERTIFICATE_READ
+      x-api-key: false
+  "/api/v1/certificates/{certificateId}/p12":
+    post:
+      tags:
+      - Certificates
+      summary: Download a server-held key and certificate as PKCS#12
+      operationId: downloadP
+      parameters:
+      - name: certificateId
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                password:
+                  type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/x-pkcs12:
+              schema:
+                type: string
+                format: binary
+      x-rbac:
+        permissions:
+        - CERTIFICATE_READ
+      x-api-key: true
+  "/api/v1/smtp":
+    get:
+      tags:
+      - Settings
+      summary: Get the organization's SMTP settings
+      operationId: getSMTP
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SmtpConfig"
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: false
+    put:
+      tags:
+      - Settings
+      summary: Set the organization's SMTP settings
+      operationId: putSMTP
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/SmtpConfig"
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SmtpConfig"
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: false
+  "/api/v1/smtp/test":
+    post:
+      tags:
+      - Settings
+      summary: Send a test email
+      operationId: testSMTP
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                to:
+                  type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: false
+  "/api/v1/support/tickets":
+    get:
+      tags:
+      - Support
+      summary: List support tickets
+      operationId: listSupportTickets
+      parameters:
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: raisedBy
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        permissions:
+        - CERTIFICATE_READ
+      x-api-key: false
+    post:
+      tags:
+      - Support
+      summary: Raise a support ticket
+      operationId: createSupportTicket
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                kind:
+                  type: string
+                subject:
+                  type: string
+                body:
+                  type: string
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        permissions:
+        - CERTIFICATE_READ
+      x-api-key: false
+  "/api/v1/support/tickets/{id}/status":
+    put:
+      tags:
+      - Support
+      summary: Change a ticket's status
+      operationId: setSupportTicketStatus
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        permissions:
+        - CERTIFICATE_READ
+      x-api-key: false
+  "/api/v1/certificates-assigned":
+    get:
+      tags:
+      - Certificates
+      summary: Certificates assigned to me
+      operationId: assignedCertificates
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        permissions:
+        - CERTIFICATE_READ
+      x-api-key: false
+  "/api/v1/certificates-assigned/seen":
+    post:
+      tags:
+      - Certificates
+      summary: Mark my assigned certificates as seen
+      operationId: markAssignedSeen
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        permissions:
+        - CERTIFICATE_READ
+      x-api-key: false
+  "/api/v1/settings/notifications":
+    get:
+      tags:
+      - Settings
+      summary: Get my email reminder preference
+      operationId: getNotifyPref
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        permissions:
+        - CERTIFICATE_READ
+      x-api-key: false
+    put:
+      tags:
+      - Settings
+      summary: Set my email reminder preference
+      operationId: setNotifyPref
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                certExpiry:
+                  type: boolean
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        permissions:
+        - CERTIFICATE_READ
+      x-api-key: false
+  "/api/v1/app-certificates":
+    post:
+      tags:
+      - Certificates
+      summary: Issue a certificate with a server-generated key
+      operationId: issueAppCertificate
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                commonName:
+                  type: string
+                sans:
+                  type: array
+                  items:
+                    type: string
+                algorithm:
+                  type: string
+                profileId:
+                  type: string
+                subCaId:
+                  type: string
+                operatorEmail:
+                  type: string
+                owner:
+                  type: string
+                p12Password:
+                  type: string
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        permissions:
+        - CERTIFICATE_ISSUE
+      x-api-key: false
+  "/api/v1/certificate-requests":
+    post:
+      tags:
+      - Approvals
+      summary: Submit a certificate request for approval
+      operationId: submitApproval
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/SubmitApprovalRequest"
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        permissions:
+        - CERTIFICATE_APPROVAL_SUBMIT
+      x-api-key: true
+    get:
+      tags:
+      - Approvals
+      summary: List certificate requests
+      operationId: listApprovals
+      parameters:
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        permissions:
+        - CERTIFICATE_APPROVAL_READ
+      x-api-key: true
+  "/api/v1/certificate-requests/mine":
+    get:
+      tags:
+      - Approvals
+      summary: List my certificate requests
+      operationId: listMyRequests
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        permissions:
+        - CERTIFICATE_APPROVAL_SUBMIT
+      x-api-key: true
+  "/api/v1/certificate-requests/{approvalId}/approve":
+    post:
+      tags:
+      - Approvals
+      summary: Approve a request
+      operationId: approveRequest
+      parameters:
+      - name: approvalId
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/ApproveRequest"
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        permissions:
+        - CERTIFICATE_APPROVE
+      x-api-key: true
+  "/api/v1/certificate-requests/{approvalId}/reject":
+    post:
+      tags:
+      - Approvals
+      summary: Reject a request
+      operationId: rejectRequest
+      parameters:
+      - name: approvalId
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        permissions:
+        - CERTIFICATE_APPROVE
+      x-api-key: true
+  "/api/v1/certificate-profiles/{profileId}/renewal":
+    put:
+      tags:
+      - Automation
+      summary: Set a profile's renewal window
+      operationId: setProfileRenewal
+      parameters:
+      - name: profileId
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                renewBeforeDays:
+                  type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        permissions:
+        - CERTIFICATE_AUTOMATION_MANAGE
+        orOrgAdmin: true
+      x-api-key: true
+  "/api/v1/reports/usage":
+    get:
+      tags:
+      - Reports
+      summary: Monthly usage report
+      operationId: usageReport
+      description: JSON by default; format=csv for CSV.
+      parameters:
+      - name: format
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: month
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: user
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        permissions:
+        - CERTIFICATE_AUDIT_READ
+      x-api-key: true
+  "/api/v1/cbom":
+    get:
+      tags:
+      - CBOM
+      summary: Export the CBOM (CycloneDX)
+      operationId: cbomExport
+      parameters:
+      - name: download
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: format
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/vnd.cyclonedx+json:
+              schema:
+                type: object
+      x-rbac:
+        permissions:
+        - CERTIFICATE_AUDIT_READ
+      x-api-key: true
+  "/api/v1/cbom/report.pdf":
+    get:
+      tags:
+      - CBOM
+      summary: CBOM report as PDF
+      operationId: cbomReport
+      responses:
+        '200':
+          description: OK
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+      x-rbac:
+        permissions:
+        - CERTIFICATE_AUDIT_READ
+      x-api-key: true
+  "/api/v1/readiness":
+    get:
+      tags:
+      - Reports
+      summary: PQC readiness
+      operationId: readiness
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        permissions:
+        - CERTIFICATE_AUDIT_READ
+      x-api-key: true
+  "/api/v1/policy/rules":
+    get:
+      tags:
+      - Policy
+      summary: List crypto policy rules
+      operationId: listPolicyRules
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  rules:
+                    type: array
+                    items:
+                      "$ref": "#/components/schemas/PolicyRule"
+      x-rbac:
+        permissions:
+        - CERTIFICATE_AUDIT_READ
+      x-api-key: true
+    post:
+      tags:
+      - Policy
+      summary: Create a policy rule
+      operationId: savePolicyRule
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/PolicyRule"
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/PolicyRule"
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: true
+  "/api/v1/policy/rules/{ruleId}":
+    put:
+      tags:
+      - Policy
+      summary: Update a policy rule
+      operationId: savePolicyRule
+      parameters:
+      - name: ruleId
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/PolicyRule"
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/PolicyRule"
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: true
+    delete:
+      tags:
+      - Policy
+      summary: Delete a policy rule
+      operationId: deletePolicyRule
+      parameters:
+      - name: ruleId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: Done
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: true
+  "/api/v1/policy/cnsa":
+    get:
+      tags:
+      - Policy
+      summary: Get CNSA 2.0 mode
+      operationId: getCNSA
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        permissions:
+        - CERTIFICATE_AUDIT_READ
+      x-api-key: true
+    put:
+      tags:
+      - Policy
+      summary: Turn CNSA 2.0 mode on or off
+      operationId: setCNSA
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                enabled:
+                  type: boolean
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: false
+  "/api/v1/policy/preview":
+    get:
+      tags:
+      - Policy
+      summary: Get Preview algorithms (FN-DSA)
+      description: Whether the organisation may issue FN-DSA (FIPS 206 draft) certificates,
+        whether its plan includes them, and the active FN-DSA certificates to re-issue
+        when final identifiers exist.
+      operationId: getPreview
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-api-key: false
+    put:
+      tags:
+      - Policy
+      summary: Turn Preview algorithms on or off
+      description: Organisation admins only; turning on needs the Enterprise plan.
+      operationId: setPreview
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                enabled:
+                  type: boolean
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: false
+  "/api/v1/ca-key-storage":
+    get:
+      tags:
+      - CAs
+      summary: Where the CA keys are kept
+      operationId: getKeyStorage
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        permissions:
+        - CERTIFICATE_AUDIT_READ
+      x-api-key: false
+  "/api/v1/ca-key-storage/move":
+    post:
+      tags:
+      - CAs
+      summary: Move the CA keys to the HSM / KMS
+      operationId: moveToHSM
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: false
+  "/api/v1/policy/violations":
+    get:
+      tags:
+      - Policy
+      summary: Certificates that break the policy
+      operationId: policyViolations
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        permissions:
+        - CERTIFICATE_AUDIT_READ
+      x-api-key: true
+  "/api/v1/policy/violations/{serial}/ask-owner":
+    post:
+      tags:
+      - Policy
+      summary: Ask a certificate's owner to renew it
+      operationId: askOwnerToRenew
+      parameters:
+      - name: serial
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: true
+  "/api/v1/cbom/camp":
+    get:
+      tags:
+      - CBOM
+      summary: Get the CAMP connection
+      operationId: getCBOMCamp
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: false
+    put:
+      tags:
+      - CBOM
+      summary: Connect to CAMP
+      operationId: connectCBOMCamp
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                campUrl:
+                  type: string
+                caPem:
+                  type: string
+                enrolmentToken:
+                  type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: false
+    delete:
+      tags:
+      - CBOM
+      summary: Disconnect from CAMP
+      operationId: disconnectCBOMCamp
+      responses:
+        '204':
+          description: Done
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: false
+  "/api/v1/cbom/camp/send":
+    post:
+      tags:
+      - CBOM
+      summary: Send the CBOM to CAMP now
+      operationId: sendCBOMCamp
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: false
+  "/api/v1/cbom/bundle":
+    get:
+      tags:
+      - CBOM
+      summary: Get the CBOM bundle (air-gapped CAMP) state
+      operationId: getCBOMBundle
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: false
+    put:
+      tags:
+      - CBOM
+      summary: Load a central CAMP's invitation file
+      operationId: acceptCBOMInvitation
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema:
+              type: string
+              format: binary
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: false
+    delete:
+      tags:
+      - CBOM
+      summary: Forget the CBOM bundle invitation
+      operationId: forgetCBOMBundle
+      responses:
+        '204':
+          description: Done
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: false
+  "/api/v1/cbom/bundle/enrolment":
+    get:
+      tags:
+      - CBOM
+      summary: Download the enrolment file for the central CAMP
+      operationId: cbomBundleEnrolment
+      responses:
+        '200':
+          description: OK
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: false
+  "/api/v1/cbom/bundle/export":
+    post:
+      tags:
+      - CBOM
+      summary: Export a signed CBOM bundle
+      operationId: exportCBOMBundle
+      responses:
+        '200':
+          description: OK
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: false
+  "/api/v1/cbom/bundle/export-certificates":
+    post:
+      tags:
+      - CBOM
+      summary: Export a signed certificate bundle
+      operationId: exportCertificateBundle
+      responses:
+        '200':
+          description: OK
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: false
+  "/api/v1/certificate-webhooks/{webhookId}":
+    delete:
+      tags:
+      - Webhooks
+      summary: Delete a webhook
+      operationId: deleteWebhook
+      parameters:
+      - name: webhookId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: Done
+      x-rbac:
+        permissions:
+        - CERTIFICATE_WEBHOOK_MANAGE
+        orOrgAdmin: true
+      x-api-key: true
+  "/api/v1/enrollment-credentials":
+    get:
+      tags:
+      - Enrollment
+      summary: List EST credentials
+      operationId: listEnrollmentCredentials
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      "$ref": "#/components/schemas/EnrollmentCredential"
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: false
+    post:
+      tags:
+      - Enrollment
+      summary: Create an EST credential
+      operationId: createEnrollmentCredential
+      description: The password is returned once.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                cmp:
+                  type: boolean
+                  description: 'Also keep the secret sealed so it can protect CMP messages (senderKID = username). Default false: EST only.'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: false
+  "/api/v1/enrollment-credentials/{credentialId}":
+    delete:
+      tags:
+      - Enrollment
+      summary: Revoke an EST credential
+      operationId: revokeEnrollmentCredential
+      parameters:
+      - name: credentialId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: Done
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: false
+  "/api/v1/api-keys":
+    get:
+      tags:
+      - API Keys
+      summary: List API keys
+      operationId: listAPIKeys
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      "$ref": "#/components/schemas/ApiKey"
+                  permissions:
+                    type: array
+                    items:
+                      type: string
+                  departments:
+                    type: array
+                    items:
+                      type: string
+      x-rbac:
+        roles:
+        - Org Admin
+      x-api-key: false
+    post:
+      tags:
+      - API Keys
+      summary: Create an API key
+      operationId: createAPIKey
+      description: The key (qpk_<id>_<secret>) is returned once.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                permissions:
+                  type: array
+                  items:
+                    type: string
+                department:
+                  type: string
+                expiresInDays:
+                  type: integer
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  key:
+                    "$ref": "#/components/schemas/ApiKey"
+                  secret:
+                    type: string
+      x-rbac:
+        roles:
+        - Org Admin
+      x-api-key: false
+  "/api/v1/api-keys/{keyId}":
+    delete:
+      tags:
+      - API Keys
+      summary: Revoke an API key
+      operationId: revokeAPIKey
+      parameters:
+      - name: keyId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: Done
+      x-rbac:
+        roles:
+        - Org Admin
+      x-api-key: false
+  "/api/v1/api-keys/{keyId}/rotate":
+    post:
+      tags:
+      - API Keys
+      summary: Give an API key a new secret
+      operationId: rotateAPIKey
+      description: The old secret keeps working for overlapHours (default 24, at most 168).
+      parameters:
+      - name: keyId
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                overlapHours:
+                  type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  secret:
+                    type: string
+                  previousSecretValidUntil:
+                    type: string
+                    format: date-time
+      x-rbac:
+        roles:
+        - Org Admin
+      x-api-key: false
+  "/api/v1/agent-tokens":
+    get:
+      tags:
+      - Agents
+      summary: List agent enrolment tokens
+      operationId: listAgentTokens
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: false
+    post:
+      tags:
+      - Agents
+      summary: Create an agent enrolment token
+      operationId: createAgentToken
+      description: The token is returned once.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                profileId:
+                  type: string
+                names:
+                  type: array
+                  items:
+                    type: string
+                owner:
+                  type: string
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: false
+  "/api/v1/agent-tokens/{tokenId}":
+    delete:
+      tags:
+      - Agents
+      summary: Revoke an unused agent token
+      operationId: revokeAgentToken
+      parameters:
+      - name: tokenId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: Done
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: false
+  "/api/v1/agent-downloads":
+    get:
+      tags:
+      - Agents
+      summary: List qryptex-agent downloads
+      operationId: listAgentDownloads
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: false
+  "/api/v1/agent-downloads/{name}":
+    get:
+      tags:
+      - Agents
+      summary: Download qryptex-agent
+      operationId: downloadAgent
+      parameters:
+      - name: name
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: false
+  "/api/v1/cli-downloads":
+    get:
+      tags:
+      - API Keys
+      summary: List the qryptex command-line tool downloads
+      description: This release's qryptex CLI for Linux, macOS and Windows (amd64 and arm64),
+        each with its SHA-256, and the release's version.
+      operationId: listCLIDownloads
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  version:
+                    type: string
+                  files:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        name:
+                          type: string
+                        os:
+                          type: string
+                          enum: [linux, darwin, windows]
+                        arch:
+                          type: string
+                          enum: [amd64, arm64]
+                        size:
+                          type: integer
+                        sha256:
+                          type: string
+      x-rbac:
+        roles:
+        - Org Admin
+      x-api-key: false
+  "/api/v1/cli-downloads/{name}":
+    get:
+      tags:
+      - API Keys
+      summary: Download the qryptex command-line tool
+      description: One archive named by the list, or SHA256SUMS.
+      operationId: downloadCLI
+      parameters:
+      - name: name
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        '404':
+          description: Not one of this release's downloads
+      x-rbac:
+        roles:
+        - Org Admin
+      x-api-key: false
+  "/api/v1/agents":
+    get:
+      tags:
+      - Agents
+      summary: List agents
+      operationId: listAgents
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: false
+  "/api/v1/agents/{agentId}":
+    delete:
+      tags:
+      - Agents
+      summary: Revoke an agent
+      operationId: revokeAgent
+      parameters:
+      - name: agentId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: Done
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: false
+  "/api/v1/agents/{agentId}/certificates/{certId}":
+    put:
+      tags:
+      - Agents
+      summary: Assign a certificate to an agent
+      operationId: assignAgentCert
+      parameters:
+      - name: agentId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: certId
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                profileId:
+                  type: string
+                names:
+                  type: array
+                  items:
+                    type: string
+                owner:
+                  type: string
+      responses:
+        '204':
+          description: Done
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: false
+    delete:
+      tags:
+      - Agents
+      summary: Stop renewing an agent's certificate
+      operationId: removeAgentCert
+      parameters:
+      - name: agentId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: certId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: Done
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: false
+  "/api/v1/deploy-targets":
+    get:
+      tags:
+      - Deployments
+      summary: List deploy targets
+      operationId: listDeployTargets
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      "$ref": "#/components/schemas/DeployTarget"
+                  kinds:
+                    type: array
+                    items:
+                      type: object
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: true
+    post:
+      tags:
+      - Deployments
+      summary: Create a deploy target
+      operationId: createDeployTarget
+      description: credential is write-only.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                kind:
+                  type: string
+                name:
+                  type: string
+                settings:
+                  type: object
+                credential:
+                  type: object
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/DeployTarget"
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: true
+  "/api/v1/deploy-targets/{targetId}":
+    delete:
+      tags:
+      - Deployments
+      summary: Delete a deploy target
+      operationId: deleteDeployTarget
+      parameters:
+      - name: targetId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: Done
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: true
+  "/api/v1/deployments":
+    get:
+      tags:
+      - Deployments
+      summary: List deployments
+      operationId: listDeployments
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      "$ref": "#/components/schemas/Deployment"
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: true
+    post:
+      tags:
+      - Deployments
+      summary: Create a deployment
+      operationId: createDeployment
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                targetId:
+                  type: string
+                profileId:
+                  type: string
+                names:
+                  type: array
+                  items:
+                    type: string
+                keyType:
+                  type: string
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Deployment"
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: true
+  "/api/v1/deployments/{deploymentId}":
+    delete:
+      tags:
+      - Deployments
+      summary: Delete a deployment
+      operationId: deleteDeployment
+      parameters:
+      - name: deploymentId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: Done
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: true
+  "/api/v1/deployments/{deploymentId}/renew":
+    post:
+      tags:
+      - Deployments
+      summary: Renew and push a deployment now
+      operationId: renewDeploymentNow
+      parameters:
+      - name: deploymentId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: true
+  "/api/v1/deployments/{deploymentId}/push":
+    post:
+      tags:
+      - Deployments
+      summary: Push the current certificate again
+      operationId: pushDeploymentNow
+      parameters:
+      - name: deploymentId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: true
+  "/api/v1/deployments/{deploymentId}/pushes":
+    get:
+      tags:
+      - Deployments
+      summary: List pushes of a deployment
+      operationId: listDeploymentPushes
+      parameters:
+      - name: deploymentId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: true
+  "/api/v1/scep/challenge":
+    get:
+      tags:
+      - Enrollment
+      summary: Get the SCEP challenge password
+      operationId: getSCEPChallenge
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: false
+  "/api/v1/scep/challenge/regenerate":
+    post:
+      tags:
+      - Enrollment
+      summary: Generate a new SCEP challenge password
+      operationId: regenerateSCEPChallenge
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: false
+  "/api/v1/tsa":
+    get:
+      tags:
+      - Time stamping
+      summary: The organisation's time-stamping authority
+      description: >-
+        Algorithm, TSA certificate, policy OID, tokens issued in the last 30 days and
+        the server clock check. The first call creates the TSA (ML-DSA-65).
+      operationId: getTSA
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/TSASettings"
+      x-rbac:
+        permissions:
+        - CA_READ
+      x-api-key: true
+    put:
+      tags:
+      - Time stamping
+      summary: Change the time-stamping algorithm
+      description: >-
+        Makes a new TSA key and certificate of the algorithm. Tokens already issued
+        stay verifiable with the previous certificate.
+      operationId: updateTSA
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - algorithm
+              properties:
+                algorithm:
+                  type: string
+                  enum:
+                  - ML_DSA_65
+                  - EC_P256
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/TSASettings"
+        '400':
+          description: Unknown algorithm
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: false
+  "/api/v1/timestamp":
+    post:
+      tags:
+      - Time stamping
+      summary: Get an RFC 3161 time-stamp token
+      description: >-
+        The body is a DER TimeStampReq (SHA-256, SHA-384 or SHA-512 imprint) and the
+        answer a DER TimeStampResp. The same service is public at
+        POST /tsa?tenantId=… for signing tools. Refused with timeNotAvailable while the
+        server clock is not within a second of NTP.
+      operationId: timestamp
+      requestBody:
+        required: true
+        content:
+          application/timestamp-query:
+            schema:
+              type: string
+              format: binary
+      responses:
+        '200':
+          description: A TimeStampResp, granted or refused
+          content:
+            application/timestamp-reply:
+              schema:
+                type: string
+                format: binary
+        '429':
+          description: More than 600 requests a minute for the organisation
+      x-rbac:
+        permissions:
+        - CERTIFICATE_ISSUE
+      x-api-key: true
+  "/api/v1/signing-keys":
+    get:
+      tags:
+      - Code signing
+      summary: The organisation's signing keys
+      description: >-
+        Each key with its policy, code-signing certificate and chain, and whether the
+        organisation's plan includes code signing.
+      operationId: listSigningKeys
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  keys:
+                    type: array
+                    items:
+                      "$ref": "#/components/schemas/SigningKey"
+                  licensed:
+                    type: boolean
+                  licenceReason:
+                    type: string
+      x-rbac:
+        permissions:
+        - CA_READ
+      x-api-key: true
+    post:
+      tags:
+      - Code signing
+      summary: Make a signing key
+      description: >-
+        Makes a key in the KMS (it never leaves it) and a one-year code-signing
+        certificate for it from the issuing CA. Paid plans only.
+      operationId: createSigningKey
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+              - "$ref": "#/components/schemas/SigningPolicy"
+              - type: object
+                required:
+                - name
+                properties:
+                  name:
+                    type: string
+                  algorithm:
+                    type: string
+                    enum:
+                    - ECDSA_P256
+                    - ML_DSA_65
+                    default: ECDSA_P256
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SigningKey"
+        '402':
+          description: The organisation's plan does not include code signing
+        '409':
+          description: A signing key of that name exists
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: false
+  "/api/v1/signing-keys/{id}":
+    put:
+      tags:
+      - Code signing
+      summary: Change a signing key's policy
+      description: >-
+        Who may sign, which formats, the artefact name pattern and the daily limit.
+      operationId: updateSigningKey
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: The signing key's id or name
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/SigningPolicy"
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SigningKey"
+        '404':
+          description: No signing key by that id or name
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: false
+  "/api/v1/signing-keys/{id}/disable":
+    post:
+      tags:
+      - Code signing
+      summary: Disable a signing key
+      description: >-
+        A disabled key signs nothing. Its signatures stay valid.
+      operationId: disableSigningKey
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: The signing key's id or name
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SigningKey"
+        '404':
+          description: No signing key by that id or name
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: false
+  "/api/v1/signing-keys/{id}/enable":
+    post:
+      tags:
+      - Code signing
+      summary: Enable a signing key
+      description: >-
+        Lets a disabled key sign again.
+      operationId: enableSigningKey
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: The signing key's id or name
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SigningKey"
+        '404':
+          description: No signing key by that id or name
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: false
+  "/api/v1/signing-keys/{id}/signatures":
+    get:
+      tags:
+      - Code signing
+      summary: A signing key's newest 100 signatures
+      operationId: listSignatures
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: The signing key's id or name
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  signatures:
+                    type: array
+                    items:
+                      "$ref": "#/components/schemas/SigningRequest"
+      x-rbac:
+        permissions:
+        - CA_READ
+      x-api-key: false
+  "/api/v1/signing-keys/{id}/sign":
+    post:
+      tags:
+      - Code signing
+      summary: Sign an artefact
+      description: >-
+        Send the artefact's digest, never the artefact. For a file, the answer carries a detached
+        CMS signature (DER, base64) with the certificate chain and a time-stamp over
+        the signature; check it with openssl cms -verify -binary -content FILE. The
+        key's policy decides who may sign (its groups and API keys), not a permission.
+        Refused with 503 while the server clock cannot be trusted. For a key whose
+        approval is one-other-person the answer is 202 with a pending request; collect
+        the signature from GET /api/v1/signing-requests/{id} once someone approves it.
+      operationId: signArtefact
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: The signing key's id or name
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - digest
+              - artefactName
+              properties:
+                digest:
+                  type: string
+                  description: The artefact's digest, hex
+                hashAlgorithm:
+                  type: string
+                  enum:
+                  - SHA-256
+                  - SHA-512
+                  default: SHA-256
+                artefactName:
+                  type: string
+                format:
+                  type: string
+                  enum:
+                  - file
+                  - image
+                  default: file
+                  description: >-
+                    For image, artefactName is the repository without tag or digest and
+                    digest the manifest's SHA-256; the key must be ECDSA P-256.
+      responses:
+        '200':
+          description: Signed
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SigningRequest"
+        '202':
+          description: Waiting for a second person to approve it
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SigningRequest"
+        '402':
+          description: The organisation's plan does not include code signing
+        '403':
+          description: The key's policy does not allow this caller, format or name
+        '409':
+          description: The key is disabled
+        '429':
+          description: The key's daily limit is reached
+        '503':
+          description: The signature could not be time-stamped
+      x-api-key: true
+  "/api/v1/signing-requests":
+    get:
+      tags:
+      - Code signing
+      summary: Signing requests in a state
+      description: The newest 200; pending (waiting for a second person) unless status says otherwise.
+      operationId: listSigningRequests
+      parameters:
+      - name: status
+        in: query
+        schema:
+          type: string
+          enum:
+          - pending
+          - signed
+          - rejected
+          - failed
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      "$ref": "#/components/schemas/SigningRequest"
+      x-rbac:
+        permissions:
+        - CA_READ
+      x-api-key: false
+  "/api/v1/signing-requests/{id}/approve":
+    post:
+      tags:
+      - Code signing
+      summary: Approve a signing request
+      description: >-
+        By a person with CA_MANAGE other than the one who asked; never an API key.
+        Approving signs it now; a request more than 7 days old can no longer be approved.
+      operationId: approveSigningRequest
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SigningRequest"
+        '409':
+          description: Already decided, asked for by you, the key is disabled, or expired
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: false
+  "/api/v1/signing-requests/{id}/reject":
+    post:
+      tags:
+      - Code signing
+      summary: Reject a signing request
+      description: >-
+        By a person with CA_MANAGE other than the one who asked; never an API key.
+
+      operationId: rejectSigningRequest
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SigningRequest"
+        '409':
+          description: Already decided, asked for by you, the key is disabled, or expired
+      x-rbac:
+        permissions:
+        - CA_MANAGE
+      x-api-key: false
+  "/api/v1/signing-requests/{id}":
+    get:
+      tags:
+      - Code signing
+      summary: A signing request and, once signed, its signature
+      description: The requester may read their own; CA_READ may read any.
+      operationId: getSigningRequest
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SigningRequest"
+        '404':
+          description: No such request
+      x-api-key: true
+  "/api/v1/openapi.yaml":
+    get:
+      tags:
+      - API
+      summary: This API description (OpenAPI 3.1)
+      operationId: openAPI
+      responses:
+        '200':
+          description: OK
+          content:
+            application/yaml:
+              schema:
+                type: object
+      security: []
+      x-api-key: false
+components:
+  schemas:
+    SigningPolicy:
+      type: object
+      properties:
+        formats:
+          type: array
+          items:
+            type: string
+            enum:
+            - file
+            - image
+        approval:
+          type: string
+          enum:
+          - none
+          - one-other-person
+          description: one-other-person queues each request until someone else approves it
+        allowedGroups:
+          type: array
+          items:
+            type: string
+        allowedApiKeys:
+          type: array
+          items:
+            type: string
+          description: API key ids
+        namePattern:
+          type: string
+          description: Artefact names the key signs; * matches anything
+        dailyLimit:
+          type: integer
+          description: Signatures a day; 0 for no limit
+    SigningKey:
+      allOf:
+      - "$ref": "#/components/schemas/SigningPolicy"
+      - type: object
+        properties:
+          id:
+            type: string
+          name:
+            type: string
+          algorithm:
+            type: string
+          kmsKeyId:
+            type: string
+          status:
+            type: string
+            enum:
+            - active
+            - disabled
+          certificatePem:
+            type: string
+          certificateSerial:
+            type: string
+          certificateNotAfter:
+            type: string
+            format: date-time
+          chainPem:
+            type: string
+          backend:
+            type: string
+          identity:
+            type: string
+            description: The certificate's URI, for cosign verify --certificate-identity
+          createdBy:
+            type: string
+          createdAt:
+            type: string
+            format: date-time
+    SigningRequest:
+      type: object
+      properties:
+        id:
+          type: string
+        keyId:
+          type: string
+        keyName:
+          type: string
+        requestedBy:
+          type: string
+        requestedByName:
+          type: string
+        artefactName:
+          type: string
+        format:
+          type: string
+        hashAlgorithm:
+          type: string
+        digest:
+          type: string
+        status:
+          type: string
+          enum:
+          - pending
+          - signed
+          - rejected
+          - failed
+        signature:
+          type: string
+          description: A file's detached CMS signature, DER, base64
+        cosign:
+          type: object
+          description: An image's signature, in the parts cosign stores beside the image
+          properties:
+            payload:
+              type: string
+              description: The simple-signing payload, base64
+            signature:
+              type: string
+              description: ECDSA over the payload, base64
+            certificate:
+              type: string
+            chain:
+              type: string
+            timestamp:
+              type: string
+              description: RFC 3161 TimeStampResp (status granted + token) over the signature, DER, base64; cosign's rfc3161timestamp annotation
+            identity:
+              type: string
+              description: The certificate's URI, for cosign verify --certificate-identity
+        createdAt:
+          type: string
+          format: date-time
+    TSASettings:
+      type: object
+      properties:
+        algorithm:
+          type: string
+          enum:
+          - ML_DSA_65
+          - EC_P256
+        algorithms:
+          type: array
+          items:
+            type: string
+        certPem:
+          type: string
+        notAfter:
+          type: string
+          format: date-time
+        policy:
+          type: string
+          description: The TSA policy OID every token names
+        accuracyMs:
+          type: integer
+        tokens30d:
+          type: integer
+        fingerprint:
+          type: string
+          description: SHA-256 of the TSA certificate, hex
+        clock:
+          type: object
+          properties:
+            server:
+              type: string
+            trusted:
+              type: boolean
+            offsetMs:
+              type: integer
+            checkedAt:
+              type: string
+              format: date-time
+            error:
+              type: string
+    CertificateAuthority:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        tier:
+          type: string
+        subjectDn:
+          type: string
+        parentId:
+          type: string
+        certPem:
+          type: string
+        notBefore:
+          type: string
+          format: date-time
+        notAfter:
+          type: string
+          format: date-time
+    CertificateAuthorityList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            "$ref": "#/components/schemas/CertificateAuthority"
+    CertificateValidationRequest:
+      type: object
+      required:
+      - certificate
+      properties:
+        certificate:
+          type: string
+          description: PEM-encoded certificate to validate
+    CertificateValidationResponse:
+      type: object
+      properties:
+        valid:
+          type: boolean
+        reason:
+          type: string
+        expired:
+          type: boolean
+        revoked:
+          type: boolean
+        chainVerified:
+          type: boolean
+    Certificate:
+      type: object
+      properties:
+        id:
+          type: string
+        serialNumber:
+          type: string
+        profileId:
+          type: string
+        issuerCaId:
+          type: string
+        owner:
+          type: string
+        subjectDn:
+          type: string
+        sans:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+          enum:
+          - ISSUED
+          - REVOKED
+          - EXPIRED
+          - PENDING
+        pem:
+          type: string
+          description: PEM
+        chainPem:
+          type: string
+          description: PEM
+        notBefore:
+          type: string
+          format: date-time
+        notAfter:
+          type: string
+          format: date-time
+        revokedAt:
+          type: string
+          format: date-time
+        revocationReason:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        relatedCertificateId:
+          type: string
+    CreateCertificateProfileRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        keyUsages:
+          type: array
+          items:
+            type: string
+        extKeyUsages:
+          type: array
+          items:
+            type: string
+        validitySeconds:
+          type: integer
+        public:
+          type: boolean
+        group:
+          type: string
+        requiresApproval:
+          type: boolean
+          description: CMP requests under this profile wait in Approvals; the client polls until a person other than the requester approves or rejects.
+      required:
+      - name
+    ValidateCsrRequest:
+      type: object
+      properties:
+        csr:
+          type: string
+    CsrValidationResponse:
+      type: object
+      properties:
+        valid:
+          type: boolean
+        subject_dn:
+          type: string
+        algorithm:
+          type: string
+    IssueCertificateRequest:
+      type: object
+      properties:
+        csr:
+          type: string
+          description: PEM
+        profileId:
+          type: string
+        subCaId:
+          type: string
+          description: Issue from this sub-CA instead of the default
+        owner:
+          type: string
+      required:
+      - csr
+      - profileId
+    IssuePqcCertificateRequest:
+      type: object
+      properties:
+        commonName:
+          type: string
+        algorithm:
+          type: string
+          description: e.g. ML-DSA-65, SLH-DSA-SHA2-128s
+        sans:
+          type: array
+          items:
+            type: string
+        extKeyUsages:
+          type: array
+          items:
+            type: string
+        validitySeconds:
+          type: integer
+      required:
+      - commonName
+      - algorithm
+    IssueHybridCertificateRequest:
+      type: object
+      properties:
+        csr:
+          type: string
+          description: PEM
+        profileId:
+          type: string
+        pqcCsr:
+          type: string
+          description: PEM
+        commonName:
+          type: string
+        algorithm:
+          type: string
+        sans:
+          type: array
+          items:
+            type: string
+        extKeyUsages:
+          type: array
+          items:
+            type: string
+        validitySeconds:
+          type: integer
+    RenewCertificateRequest:
+      type: object
+      properties:
+        csr:
+          type: string
+          description: PEM CSR for the new certificate; the same or a new key
+      required:
+      - csr
+    RevokeCertificateRequest:
+      type: object
+      properties:
+        reason:
+          type: integer
+          description: RFC 5280 reason code
+        withPair:
+          type: boolean
+          description: Also revoke the paired (related) certificate
+    BulkIssueRequest:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              csr:
+                type: string
+                description: PEM
+              profileId:
+                type: string
+      required:
+      - items
+    BulkRevokeRequest:
+      type: object
+      properties:
+        certificateIds:
+          type: array
+          items:
+            type: string
+        reason:
+          type: integer
+      required:
+      - certificateIds
+    CertificateSearchRequest:
+      type: object
+      properties:
+        status:
+          type: string
+        subjectContains:
+          type: string
+        serialNumber:
+          type: string
+    RenewalPolicy:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        profileId:
+          type: string
+        renewBeforeSeconds:
+          type: integer
+        autoRenew:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+    OcspRequest:
+      type: object
+      properties:
+        serial_number:
+          type: string
+        issuer_key_hash:
+          type: string
+        issuer_name_hash:
+          type: string
+    CreateCertificateWebhookRequest:
+      type: object
+      properties:
+        url:
+          type: string
+        events:
+          type: array
+          items:
+            type: string
+      required:
+      - url
+    CertificateTransparencyLog:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        url:
+          type: string
+    CertificateEvent:
+      type: object
+      properties:
+        id:
+          type: string
+        eventType:
+          type: string
+        method:
+          type: string
+        serialNumber:
+          type: string
+        subjectDn:
+          type: string
+        actor:
+          type: string
+        owner:
+          type: string
+        profileId:
+          type: string
+        caId:
+          type: string
+        at:
+          type: string
+          format: date-time
+    ApiError:
+      type: object
+      properties:
+        success:
+          type: boolean
+          default: false
+        error_code:
+          type: string
+        message:
+          type: string
+        correlation_id:
+          type: string
+          format: uuid
+    ApiKey:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        permissions:
+          type: array
+          items:
+            type: string
+        department:
+          type: string
+        createdBy:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+        lastUsedAt:
+          type: string
+          format: date-time
+        revokedAt:
+          type: string
+          format: date-time
+        previousSecretValidUntil:
+          type: string
+          format: date-time
+    SubCa:
+      type: object
+      properties:
+        id:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+        signer:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        csr:
+          type: string
+        requestedValidityDays:
+          type: integer
+        group:
+          type: string
+        signsHere:
+          type: boolean
+        subjectDn:
+          type: string
+        issuerDn:
+          type: string
+        notAfter:
+          type: string
+          format: date-time
+        certificate:
+          type: string
+        chainLength:
+          type: integer
+        issuedByRoot:
+          type: string
+    AcmeDirectory:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        profileId:
+          type: string
+        allowedDomains:
+          type: array
+          items:
+            type: string
+        enabled:
+          type: boolean
+        createdBy:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        url:
+          type: string
+    AcmeKey:
+      type: object
+      properties:
+        kid:
+          type: string
+        directoryId:
+          type: string
+        note:
+          type: string
+        createdBy:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        usedAt:
+          type: string
+          format: date-time
+        revokedAt:
+          type: string
+          format: date-time
+        accountId:
+          type: string
+    DeployTarget:
+      type: object
+      properties:
+        id:
+          type: string
+        kind:
+          type: string
+        name:
+          type: string
+        settings:
+          type: object
+          additionalProperties:
+            type: string
+        createdBy:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    Deployment:
+      type: object
+      properties:
+        id:
+          type: string
+        targetId:
+          type: string
+        name:
+          type: string
+        profileId:
+          type: string
+        names:
+          type: array
+          items:
+            type: string
+        keyType:
+          type: string
+        owner:
+          type: string
+        createdBy:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        certificateId:
+          type: string
+        remoteId:
+          type: string
+        pushedSerial:
+          type: string
+        lastPushAt:
+          type: string
+          format: date-time
+        lastError:
+          type: string
+        failures:
+          type: integer
+        serialNumber:
+          type: string
+        notBefore:
+          type: string
+          format: date-time
+        notAfter:
+          type: string
+          format: date-time
+    PolicyRule:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        kind:
+          type: string
+          enum:
+          - DENY
+          - MIN_KEY_SIZE
+          - MAX_LIFETIME
+        algorithm:
+          type: string
+        risk:
+          type: string
+        bits:
+          type: integer
+        days:
+          type: integer
+        effectiveFrom:
+          type: string
+          description: YYYY-MM-DD on write
+        action:
+          type: string
+          enum:
+          - WARN
+          - FAIL
+        why:
+          type: string
+        enabled:
+          type: boolean
+    EnrollmentCredential:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        username:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        lastUsedAt:
+          type: string
+          format: date-time
+        revokedAt:
+          type: string
+          format: date-time
+        cmp:
+          type: boolean
+          description: The credential can protect CMP messages.
+    SmtpConfig:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        host:
+          type: string
+        port:
+          type: integer
+        username:
+          type: string
+        password:
+          type: string
+          writeOnly: true
+        from:
+          type: string
+        startTls:
+          type: boolean
+        ssl:
+          type: boolean
+        authRequired:
+          type: boolean
+        hasPassword:
+          type: boolean
+          readOnly: true
+    CertificateList:
+      type: object
+      properties:
+        total:
+          type: integer
+        items:
+          type: array
+          items:
+            "$ref": "#/components/schemas/Certificate"
+    CertificateProfile:
+      type: object
+      properties:
+        id:
+          type: string
+        owner:
+          type: string
+        public:
+          type: boolean
+        group:
+          type: string
+        name:
+          type: string
+        keyUsages:
+          type: array
+          items:
+            type: string
+        extKeyUsages:
+          type: array
+          items:
+            type: string
+        validitySeconds:
+          type: integer
+        config:
+          type: object
+          description: Advanced settings (signature algorithm, criticality, SAN types, CDP/AIA, policies)
+        requiresApproval:
+          type: boolean
+          description: CMP requests under this profile wait in Approvals; the client polls until a person other than the requester approves or rejects.
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    CertificateProfileList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            "$ref": "#/components/schemas/CertificateProfile"
+    UpdateCertificateProfileRequest:
+      type: object
+      properties:
+        keyUsages:
+          type: array
+          items:
+            type: string
+        extKeyUsages:
+          type: array
+          items:
+            type: string
+        validitySeconds:
+          type: integer
+        public:
+          type: boolean
+        group:
+          type: string
+        config:
+          type: object
+        requiresApproval:
+          type: boolean
+          description: CMP requests under this profile wait in Approvals; the client polls until a person other than the requester approves or rejects.
+    BulkJob:
+      type: object
+      properties:
+        id:
+          type: string
+        kind:
+          type: string
+        status:
+          type: string
+        total:
+          type: integer
+        succeeded:
+          type: integer
+        failed:
+          type: integer
+        results:
+          type: array
+          items:
+            type: object
+        createdAt:
+          type: string
+          format: date-time
+    SubmitApprovalRequest:
+      type: object
+      properties:
+        csr:
+          type: string
+          description: PEM
+        profileId:
+          type: string
+        pqcCsr:
+          type: string
+          description: PEM
+      required:
+      - csr
+      - profileId
+    ApproveRequest:
+      type: object
+      properties:
+        subCaId:
+          type: string
+    CreateRenewalPolicyRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        profileId:
+          type: string
+        renewBeforeSeconds:
+          type: integer
+        autoRenew:
+          type: boolean
+      required:
+      - name
+      - profileId
+  parameters:
+    Page:
+      in: query
+      name: page
+      schema:
+        type: integer
+    PageSize:
+      in: query
+      name: page_size
+      schema:
+        type: integer
+    ProfileId:
+      in: path
+      name: profileId
+      required: true
+      schema:
+        type: string
+        format: uuid
+    CertificateId:
+      in: path
+      name: certificateId
+      required: true
+      schema:
+        type: string
+        format: uuid
+    JobId:
+      in: path
+      name: jobId
+      required: true
+      schema:
+        type: string
+        format: uuid
+    ApprovalId:
+      in: path
+      name: approvalId
+      required: true
+      schema:
+        type: string
+        format: uuid
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      description: An API key (qpk_<id>_<secret>) or a user's access token (JWT).
+x-tenant-scope:
+  source: the bearer token
+  isolation-model: strict
+x-audit:
+  enabled: true
+  immutable: true
+x-rbac-catalog:
+  CERTIFICATE_ISSUE:
+    description: Issue certificates
+  CERTIFICATE_RENEW:
+    description: Renew certificates
+  CERTIFICATE_REVOKE:
+    description: Revoke certificates
+  CERTIFICATE_UNREVOKE:
+    description: Remove revocation hold
+  CERTIFICATE_EXPORT:
+    description: Export certificate packages
+  CERTIFICATE_PROFILE_CREATE:
+    description: Create certificate profiles
+  CERTIFICATE_PROFILE_READ:
+    description: Read certificate profiles
+  CERTIFICATE_APPROVE:
+    description: Approve issuance requests
+  CERTIFICATE_AUTOMATION_MANAGE:
+    description: Manage automation policies
+  CERTIFICATE_APPROVAL_SUBMIT:
+    description: Submit certificate requests for approval
+  CERTIFICATE_APPROVAL_READ:
+    description: Read certificate requests and approvals
+  CERTIFICATE_BULK_ISSUE:
+    description: Issue certificates in bulk
+  CERTIFICATE_BULK_REVOKE:
+    description: Revoke certificates in bulk
+  CERTIFICATE_AUDIT_READ:
+    description: Read the audit log, reports, CBOM and readiness
+  CERTIFICATE_WEBHOOK_MANAGE:
+    description: Manage webhooks
+  CSR_VALIDATE:
+    description: Validate CSRs and generate them on the server
+  CA_READ:
+    description: Read CAs, sub-CAs and offline roots
+  CA_MANAGE:
+    description: Manage sub-CAs, offline roots, ACME, enrolment, agents, deployments, policy and SMTP
+  CT_READ:
+    description: Read CT information
+x-event-catalog:
+  certificate.issued:
+    description: Certificate issued
+  certificate.renewed:
+    description: Certificate renewed
+  certificate.revoked:
+    description: Certificate revoked
+  certificate.unrevoked:
+    description: Revocation hold removed
+  certificate.expired:
+    description: Certificate expired
+  certificate.exported:
+    description: Certificate exported
+  certificate.approval.submitted:
+    description: Approval submitted
+  certificate.approval.approved:
+    description: Approval approved
+  certificate.approval.rejected:
+    description: Approval rejected
+  certificate.bulk.started:
+    description: Bulk operation started
+  certificate.bulk.completed:
+    description: Bulk operation completed
+  ct.sct.received:
+    description: Signed Certificate Timestamp received
+  ct.inclusion.verified:
+    description: CT inclusion verified
+  ocsp.status.checked:
+    description: OCSP status checked
+  crl.generated:
+    description: CRL generated
+  est.enrollment.completed:
+    description: EST enrollment completed
+  scep.enrollment.completed:
+    description: SCEP enrollment completed
