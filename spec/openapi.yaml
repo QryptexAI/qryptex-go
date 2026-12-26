@@ -1,11 +1,11 @@
 ---
 openapi: 3.1.0
 info:
-  title: Qryptex PKI API
+  title: Qryptex Certificates API
   version: 1.1.0
   description: |
     Certificates, profiles, CAs, enrolment, automation and policy for one
-    organization of Qryptex PKI: classical, post-quantum and hybrid.
+    organization of Qryptex: classical, post-quantum and hybrid.
 
     Authenticate with a bearer token: an API key (qpk_..., Administration ->
     API keys) or a signed-in user's access token. The organization comes from
@@ -1339,7 +1339,7 @@ paths:
     get:
       tags:
       - Reissue Requests
-      summary: List re-issue requests from CAMP
+      summary: List re-issue requests from the crypto inventory
       operationId: listReissues
       responses:
         '200':
@@ -3135,7 +3135,7 @@ paths:
     get:
       tags:
       - CBOM
-      summary: Get the CAMP connection
+      summary: Get the crypto inventory connection
       operationId: getCBOMCamp
       responses:
         '200':
@@ -3151,7 +3151,7 @@ paths:
     put:
       tags:
       - CBOM
-      summary: Connect to CAMP
+      summary: Connect to the crypto inventory
       operationId: connectCBOMCamp
       requestBody:
         required: true
@@ -3180,7 +3180,7 @@ paths:
     delete:
       tags:
       - CBOM
-      summary: Disconnect from CAMP
+      summary: Disconnect from the crypto inventory
       operationId: disconnectCBOMCamp
       responses:
         '204':
@@ -3193,7 +3193,7 @@ paths:
     post:
       tags:
       - CBOM
-      summary: Send the CBOM to CAMP now
+      summary: Send the CBOM to the crypto inventory now
       operationId: sendCBOMCamp
       responses:
         '200':
@@ -3210,7 +3210,7 @@ paths:
     get:
       tags:
       - CBOM
-      summary: Get the CBOM bundle (air-gapped CAMP) state
+      summary: Get the CBOM bundle (air-gapped crypto inventory) state
       operationId: getCBOMBundle
       responses:
         '200':
@@ -3226,7 +3226,7 @@ paths:
     put:
       tags:
       - CBOM
-      summary: Load a central CAMP's invitation file
+      summary: Load a central inventory's invitation file
       operationId: acceptCBOMInvitation
       requestBody:
         required: true
@@ -3262,7 +3262,7 @@ paths:
     get:
       tags:
       - CBOM
-      summary: Download the enrolment file for the central CAMP
+      summary: Download the enrolment file for the central inventory
       operationId: cbomBundleEnrolment
       responses:
         '200':
